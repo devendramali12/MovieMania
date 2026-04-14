@@ -1,0 +1,1957 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MovieMania — Movie Discovery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Geist+Mono:wght@300;400&family=Outfit:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ─── Reset ─────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ─── Tokens ─────────────────────────────────── */
+      :root {
+        /* Palette — warm ivory + deep slate + terracotta accent */
+        --bg: #f7f5f2;
+        --bg-card: #ffffff;
+        --bg-sidebar: #1a1a1e;
+        --bg-overlay: rgba(20, 20, 24, 0.72);
+
+        --ink: #1a1a1e;
+        --ink-2: #4a4a52;
+        --ink-3: #8a8a96;
+        --ink-inv: #f7f5f2;
+        --ink-inv-2: #a0a0ac;
+
+        --accent: #c2613a; /* terracotta */
+        --accent-lt: #f0e0d6; /* blush tint */
+        --accent-dk: #9e4a27;
+
+        --border: rgba(26, 26, 30, 0.09);
+        --border-md: rgba(26, 26, 30, 0.15);
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+        --radius-xl: 22px;
+
+        --sidebar-w: 220px;
+        --topbar-h: 64px;
+
+        --font-display: "Cormorant Garamond", Georgia, serif;
+        --font-body: "Outfit", sans-serif;
+        --font-mono: "Geist Mono", monospace;
+
+        --shadow-card:
+          0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+        --shadow-lift: 0 8px 28px rgba(0, 0, 0, 0.12);
+        --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.22);
+
+        --trans: 0.2s ease;
+      }
+
+      body {
+        font-family: var(--font-body);
+        background: var(--bg);
+        color: var(--ink);
+        font-weight: 300;
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      button {
+        font-family: var(--font-body);
+        cursor: pointer;
+      }
+
+      /* ─── Gate ───────────────────────────────────── */
+      .gate {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 2rem;
+        transition: opacity 0.4s ease;
+      }
+
+      .gate.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .gate-inner {
+        max-width: 400px;
+        width: 100%;
+        text-align: center;
+      }
+
+      .gate-logo {
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-3);
+        margin-bottom: 2.5rem;
+      }
+
+      .gate-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.4rem, 6vw, 3.2rem);
+        font-weight: 300;
+        line-height: 1.15;
+        margin-bottom: 1rem;
+        color: var(--ink);
+      }
+
+      .gate-title em {
+        font-style: italic;
+        color: var(--accent);
+      }
+
+      .gate-sub {
+        font-size: 0.875rem;
+        color: var(--ink-3);
+        margin-bottom: 2rem;
+        line-height: 1.7;
+      }
+
+      .gate-form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1rem;
+      }
+
+      .gate-form input {
+        flex: 1;
+        padding: 11px 16px;
+        border: 1.5px solid var(--border-md);
+        border-radius: var(--radius-md);
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        background: var(--bg-card);
+        color: var(--ink);
+        outline: none;
+        transition: border-color var(--trans);
+      }
+
+      .gate-form input:focus {
+        border-color: var(--accent);
+      }
+      .gate-form input::placeholder {
+        color: var(--ink-3);
+      }
+
+      .gate-form button {
+        padding: 11px 20px;
+        background: var(--ink);
+        color: var(--ink-inv);
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        transition: background var(--trans);
+        white-space: nowrap;
+      }
+
+      .gate-form button:hover {
+        background: var(--accent);
+      }
+
+      .gate-hint {
+        font-size: 0.78rem;
+        color: var(--ink-3);
+      }
+
+      .gate-error {
+        margin-top: 0.75rem;
+        font-size: 0.8rem;
+        color: #c0392b;
+        min-height: 1.2rem;
+      }
+
+      /* ─── App Layout ─────────────────────────────── */
+      .app {
+        display: flex;
+        min-height: 100vh;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      .app.visible {
+        opacity: 1;
+      }
+
+      /* ─── Sidebar ─────────────────────────────────── */
+      .sidebar {
+        width: var(--sidebar-w);
+        min-width: var(--sidebar-w);
+        background: var(--bg-sidebar);
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        transition: transform 0.3s ease;
+        z-index: 50;
+        scrollbar-width: none;
+      }
+
+      .sidebar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .sidebar-logo {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ink-inv-2);
+        padding: 1.75rem 1.5rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .sidebar-nav {
+        padding: 1.25rem 0.75rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .nav-label {
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.28);
+        padding: 0 0.75rem;
+        margin-bottom: 4px;
+        display: block;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: transparent;
+        color: var(--ink-inv-2);
+        font-size: 0.84rem;
+        font-weight: 300;
+        text-align: left;
+        transition:
+          background var(--trans),
+          color var(--trans);
+        width: 100%;
+      }
+
+      .nav-item svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        opacity: 0.7;
+      }
+
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink-inv);
+      }
+
+      .nav-item.active {
+        background: rgba(194, 97, 58, 0.18);
+        color: #e8906a;
+      }
+
+      .nav-item.active svg {
+        opacity: 1;
+      }
+
+      .sidebar-footer {
+        padding: 1rem 0.75rem 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .sidebar-wl-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: transparent;
+        color: var(--ink-inv-2);
+        font-size: 0.84rem;
+        font-weight: 300;
+        transition: all var(--trans);
+        width: 100%;
+      }
+
+      .sidebar-wl-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .sidebar-wl-btn:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink-inv);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .wl-badge {
+        margin-left: auto;
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.68rem;
+        font-weight: 500;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 5px;
+      }
+
+      .sidebar-disconnect {
+        padding: 7px 12px;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.22);
+        font-size: 0.75rem;
+        text-align: left;
+        transition: color var(--trans);
+      }
+
+      .sidebar-disconnect:hover {
+        color: #c0392b;
+      }
+
+      /* ─── Content ─────────────────────────────────── */
+      .content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      /* ─── Topbar ─────────────────────────────────── */
+      .topbar {
+        height: var(--topbar-h);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 1.75rem;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+
+      .menu-toggle {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        padding: 6px;
+        background: none;
+        border: none;
+      }
+
+      .menu-toggle span {
+        display: block;
+        width: 20px;
+        height: 1.5px;
+        background: var(--ink);
+        border-radius: 2px;
+      }
+
+      .search-box {
+        flex: 1;
+        max-width: 480px;
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 12px;
+        width: 16px;
+        height: 16px;
+        color: var(--ink-3);
+        pointer-events: none;
+        flex-shrink: 0;
+      }
+
+      #searchInput {
+        width: 100%;
+        padding: 9px 36px 9px 38px;
+        border: 1.5px solid var(--border-md);
+        border-radius: 50px;
+        background: var(--bg-card);
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        color: var(--ink);
+        outline: none;
+        transition:
+          border-color var(--trans),
+          box-shadow var(--trans);
+      }
+
+      #searchInput:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-lt);
+      }
+
+      #searchInput::placeholder {
+        color: var(--ink-3);
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 10px;
+        width: 22px;
+        height: 22px;
+        background: var(--border);
+        border: none;
+        border-radius: 50%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: var(--ink-2);
+        transition: background var(--trans);
+      }
+
+      .search-clear.visible {
+        display: flex;
+      }
+      .search-clear:hover {
+        background: var(--border-md);
+      }
+
+      .topbar-right {
+        margin-left: auto;
+      }
+
+      .topbar-key-tag {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--ink-3);
+        background: var(--border);
+        padding: 4px 10px;
+        border-radius: 50px;
+        letter-spacing: 0.05em;
+      }
+
+      /* ─── Watchlist Panel ─────────────────────────── */
+      .watchlist-panel {
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border);
+        display: none;
+        animation: slideDown 0.2s ease;
+      }
+
+      .watchlist-panel.open {
+        display: block;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .watchlist-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1.75rem;
+        font-size: 0.8rem;
+        color: var(--ink-3);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .watchlist-header em {
+        color: var(--ink-2);
+        font-style: normal;
+        margin-left: 6px;
+      }
+
+      .watchlist-header button {
+        background: none;
+        border: none;
+        font-size: 0.75rem;
+        color: var(--ink-3);
+        transition: color var(--trans);
+      }
+
+      .watchlist-header button:hover {
+        color: #c0392b;
+      }
+
+      .watchlist-scroll {
+        display: flex;
+        gap: 10px;
+        padding: 1rem 1.75rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .watchlist-scroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      .wl-chip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 6px 10px 6px 6px;
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        color: var(--ink-2);
+        transition: border-color var(--trans);
+      }
+
+      .wl-chip:hover {
+        border-color: var(--border-md);
+      }
+
+      .wl-chip img {
+        width: 28px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 4px;
+        background: var(--bg);
+      }
+
+      .wl-chip-no-poster {
+        width: 28px;
+        height: 40px;
+        background: var(--bg);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: var(--ink-3);
+      }
+
+      .wl-chip-title {
+        max-width: 100px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .wl-chip-remove {
+        background: none;
+        border: none;
+        font-size: 12px;
+        color: var(--ink-3);
+        padding: 0;
+        line-height: 1;
+        transition: color var(--trans);
+      }
+
+      .wl-chip-remove:hover {
+        color: #c0392b;
+      }
+
+      /* ─── Page ───────────────────────────────────── */
+      .page {
+        padding: 2rem 1.75rem 4rem;
+        max-width: 1320px;
+      }
+
+      .page-heading {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+      }
+
+      .page-heading h2 {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        font-weight: 400;
+        color: var(--ink);
+      }
+
+      .page-count {
+        font-size: 0.78rem;
+        color: var(--ink-3);
+        font-family: var(--font-mono);
+      }
+
+      /* ─── Movie Grid ─────────────────────────────── */
+      .movie-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+        gap: 16px;
+      }
+
+      /* ─── Movie Card ─────────────────────────────── */
+      .movie-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        cursor: pointer;
+        transition:
+          transform 0.22s ease,
+          box-shadow 0.22s ease,
+          border-color 0.22s ease;
+        animation: fadeUp 0.35s ease both;
+        position: relative;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lift);
+        border-color: var(--border-md);
+      }
+
+      .card-poster-wrap {
+        position: relative;
+        aspect-ratio: 2 / 3;
+        background: var(--bg);
+        overflow: hidden;
+      }
+
+      .card-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+      }
+
+      .movie-card:hover .card-poster {
+        transform: scale(1.04);
+      }
+
+      .card-no-poster {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--ink-3);
+        font-size: 0.7rem;
+        text-align: center;
+        padding: 1rem;
+      }
+
+      .card-no-poster svg {
+        width: 28px;
+        height: 28px;
+        opacity: 0.4;
+      }
+
+      .card-save {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 13px;
+        transition: all 0.2s;
+        opacity: 0;
+      }
+
+      .movie-card:hover .card-save {
+        opacity: 1;
+      }
+      .card-save:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .card-save.saved {
+        opacity: 1;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .card-rating {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        background: rgba(26, 26, 30, 0.78);
+        backdrop-filter: blur(6px);
+        border-radius: 50px;
+        padding: 3px 8px;
+        font-size: 0.7rem;
+        font-family: var(--font-mono);
+        color: #f5d78e;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .card-rating svg {
+        width: 10px;
+        height: 10px;
+        fill: #f5d78e;
+      }
+
+      .card-body {
+        padding: 10px 12px 12px;
+      }
+
+      .card-title {
+        font-size: 0.83rem;
+        font-weight: 400;
+        line-height: 1.35;
+        color: var(--ink);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 4px;
+      }
+
+      .card-year {
+        font-size: 0.72rem;
+        color: var(--ink-3);
+        font-family: var(--font-mono);
+      }
+
+      /* ─── Skeleton ───────────────────────────────── */
+      .skeleton {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      .skeleton-poster {
+        aspect-ratio: 2/3;
+        background: var(--bg);
+      }
+      .skeleton-body {
+        padding: 10px 12px 12px;
+      }
+      .skeleton-line {
+        height: 10px;
+        border-radius: 4px;
+        background: var(--bg);
+        margin-bottom: 7px;
+      }
+      .skeleton-line.w60 {
+        width: 60%;
+      }
+      .skeleton-line.w40 {
+        width: 40%;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.55;
+        }
+      }
+
+      /* ─── State Box ──────────────────────────────── */
+      .state-box {
+        text-align: center;
+        padding: 5rem 2rem;
+      }
+
+      .state-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        opacity: 0.4;
+      }
+
+      .state-title {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 400;
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+      }
+
+      .state-sub {
+        font-size: 0.875rem;
+        color: var(--ink-3);
+        line-height: 1.7;
+      }
+
+      /* ─── Detail Modal ───────────────────────────── */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: var(--bg-overlay);
+        backdrop-filter: blur(12px);
+        z-index: 200;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+
+      .overlay.open {
+        display: flex;
+      }
+
+      .detail {
+        background: var(--bg-card);
+        border-radius: var(--radius-xl);
+        width: 100%;
+        max-width: 640px;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+        animation: detailIn 0.28s ease;
+        scrollbar-width: none;
+        box-shadow: var(--shadow-modal);
+      }
+
+      .detail::-webkit-scrollbar {
+        display: none;
+      }
+
+      @keyframes detailIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .detail-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid var(--border-md);
+        background: var(--bg);
+        color: var(--ink-2);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+        transition: background var(--trans);
+      }
+
+      .detail-close:hover {
+        background: var(--border);
+      }
+
+      /* Detail internals */
+      .detail-backdrop {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        display: block;
+        background: var(--bg);
+      }
+
+      .detail-backdrop-placeholder {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(
+          135deg,
+          var(--bg) 0%,
+          var(--accent-lt) 100%
+        );
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-3);
+        font-size: 2.5rem;
+        opacity: 0.5;
+      }
+
+      .detail-body {
+        padding: 0 1.75rem 2rem;
+      }
+
+      .detail-top {
+        display: flex;
+        gap: 1.25rem;
+        margin-top: -52px;
+        margin-bottom: 1.25rem;
+        align-items: flex-end;
+      }
+
+      .detail-poster {
+        width: 88px;
+        min-width: 88px;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+        border-radius: var(--radius-md);
+        border: 3px solid var(--bg-card);
+        background: var(--bg);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      }
+
+      .detail-poster-placeholder {
+        width: 88px;
+        min-width: 88px;
+        aspect-ratio: 2/3;
+        background: var(--bg);
+        border-radius: var(--radius-md);
+        border: 3px solid var(--bg-card);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        color: var(--ink-3);
+      }
+
+      .detail-title-block {
+        padding-bottom: 4px;
+      }
+
+      .detail-title {
+        font-family: var(--font-display);
+        font-size: 1.55rem;
+        font-weight: 400;
+        line-height: 1.2;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+
+      .detail-tagline {
+        font-size: 0.8rem;
+        color: var(--ink-3);
+        font-style: italic;
+        margin-bottom: 8px;
+      }
+
+      .detail-genres {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .genre-pill {
+        font-size: 0.7rem;
+        padding: 3px 10px;
+        border-radius: 50px;
+        border: 1px solid var(--border-md);
+        color: var(--ink-2);
+        background: var(--bg);
+      }
+
+      .detail-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 1.25rem 0;
+      }
+
+      .stat {
+        background: var(--bg);
+        border-radius: var(--radius-md);
+        padding: 10px;
+        text-align: center;
+      }
+
+      .stat-val {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-weight: 400;
+        color: var(--ink);
+      }
+
+      .stat-lbl {
+        display: block;
+        font-size: 0.68rem;
+        color: var(--ink-3);
+        margin-top: 2px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .detail-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 1.25rem 0;
+      }
+
+      .detail-section-title {
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-3);
+        margin-bottom: 0.6rem;
+      }
+
+      .detail-overview {
+        font-size: 0.9rem;
+        line-height: 1.8;
+        color: var(--ink-2);
+      }
+
+      .detail-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 1.5rem;
+      }
+
+      .btn-primary {
+        flex: 1;
+        padding: 11px 16px;
+        background: var(--ink);
+        color: var(--ink-inv);
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 400;
+        font-family: var(--font-body);
+        transition: background var(--trans);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent);
+      }
+      .btn-primary.saved {
+        background: var(--accent);
+      }
+
+      .btn-outline {
+        flex: 1;
+        padding: 11px 16px;
+        background: transparent;
+        color: var(--ink-2);
+        border: 1.5px solid var(--border-md);
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-family: var(--font-body);
+        transition:
+          border-color var(--trans),
+          color var(--trans);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .btn-outline:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ─── Responsive ─────────────────────────────── */
+      @media (max-width: 768px) {
+        .sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          height: 100%;
+          transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .menu-toggle {
+          display: flex;
+        }
+
+        .topbar {
+          padding: 0 1rem;
+        }
+
+        .page {
+          padding: 1.5rem 1rem 3rem;
+        }
+
+        .movie-grid {
+          grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+          gap: 12px;
+        }
+
+        .detail-stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .detail-body {
+          padding: 0 1.25rem 1.5rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .movie-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- API Key Gate -->
+    <div class="gate" id="gate">
+      <div class="gate-inner">
+        <div class="gate-logo">MovieMania</div>
+        <h1 class="gate-title">Cinema, <em>curated.</em></h1>
+        <p class="gate-sub">
+          Connect your free TMDB API key to begin exploring millions of films.
+        </p>
+        <div class="gate-form">
+          <input
+            type="text"
+            id="gateKeyInput"
+            placeholder="Paste TMDB API key…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="gateBtn" onclick="saveKey()">Connect →</button>
+        </div>
+        <p class="gate-hint">
+          Get a free key at
+          <a href="https://www.themoviedb.org/settings/api" target="_blank"
+            >themoviedb.org/settings/api</a
+          >
+        </p>
+        <div class="gate-error" id="gateError"></div>
+      </div>
+    </div>
+
+    <!-- App Shell -->
+    <div class="app" id="app">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">MovieMania</div>
+
+        <nav class="sidebar-nav">
+          <span class="nav-label">Discover</span>
+          <button
+            class="nav-item active"
+            data-mode="trending"
+            onclick="setMode(this)"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M17 20.5H7A4.5 4.5 0 0 1 2.5 16V8A4.5 4.5 0 0 1 7 3.5h10A4.5 4.5 0 0 1 21.5 8v8a4.5 4.5 0 0 1-4.5 4.5z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M12 8v8M8 11l4-3 4 3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            Trending
+          </button>
+          <button
+            class="nav-item"
+            data-mode="top_rated"
+            onclick="setMode(this)"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            Top Rated
+          </button>
+          <button
+            class="nav-item"
+            data-mode="now_playing"
+            onclick="setMode(this)"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle
+                cx="12"
+                cy="12"
+                r="9.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path d="M10 8.5l5 3.5-5 3.5V8.5z" fill="currentColor" />
+            </svg>
+            Now Playing
+          </button>
+          <button class="nav-item" data-mode="upcoming" onclick="setMode(this)">
+            <svg viewBox="0 0 24 24">
+              <rect
+                x="3"
+                y="4"
+                width="18"
+                height="17"
+                rx="2.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M3 9h18M8 2v4M16 2v4"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+            Upcoming
+          </button>
+
+          <span class="nav-label" style="margin-top: 1.5rem">Genres</span>
+          <button class="nav-item" data-genre="28" onclick="setGenre(this)">
+            Action
+          </button>
+          <button class="nav-item" data-genre="35" onclick="setGenre(this)">
+            Comedy
+          </button>
+          <button class="nav-item" data-genre="18" onclick="setGenre(this)">
+            Drama
+          </button>
+          <button class="nav-item" data-genre="27" onclick="setGenre(this)">
+            Horror
+          </button>
+          <button class="nav-item" data-genre="878" onclick="setGenre(this)">
+            Sci-Fi
+          </button>
+          <button class="nav-item" data-genre="10749" onclick="setGenre(this)">
+            Romance
+          </button>
+          <button class="nav-item" data-genre="53" onclick="setGenre(this)">
+            Thriller
+          </button>
+          <button class="nav-item" data-genre="16" onclick="setGenre(this)">
+            Animation
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="sidebar-wl-btn" onclick="toggleWatchlist()">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            Watchlist
+            <span class="wl-badge" id="wlBadge">0</span>
+          </button>
+          <button class="sidebar-disconnect" onclick="disconnect()">
+            Disconnect
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="content">
+        <!-- Top Bar -->
+        <header class="topbar">
+          <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24">
+              <circle
+                cx="11"
+                cy="11"
+                r="7.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M20 20l-3-3"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search titles, directors, actors…"
+              autocomplete="off"
+            />
+            <button
+              class="search-clear"
+              id="searchClear"
+              onclick="clearSearch()"
+            >
+              ✕
+            </button>
+          </div>
+          <div class="topbar-right">
+            <span class="topbar-key-tag" id="keyTag"></span>
+          </div>
+        </header>
+
+        <!-- Watchlist Panel -->
+        <div class="watchlist-panel" id="watchlistPanel">
+          <div class="watchlist-header">
+            <span>Watchlist <em id="wlCount">0 films</em></span>
+            <button onclick="clearWatchlist()">Clear all</button>
+          </div>
+          <div class="watchlist-scroll" id="watchlistScroll"></div>
+        </div>
+
+        <!-- Page -->
+        <main class="page">
+          <div class="page-heading">
+            <h2 id="pageTitle">Trending</h2>
+            <span id="pageCount" class="page-count"></span>
+          </div>
+
+          <div class="movie-grid" id="movieGrid"></div>
+          <div id="stateBox"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="overlay" id="overlay" onclick="closeOverlay(event)">
+      <div class="detail" id="detail">
+        <button class="detail-close" onclick="closeDetail()">✕</button>
+        <div id="detailContent"></div>
+      </div>
+    </div>
+
+    <script>
+      /* ─────────────────────────────────────────────────
+   Frame — Movie Discovery App
+   Powered by TMDB API (themoviedb.org)
+───────────────────────────────────────────────── */
+
+      const IMG = "https://image.tmdb.org/t/p/";
+      const API = "https://api.themoviedb.org/3";
+
+      const MODES = {
+        trending: { label: "Trending", path: "/trending/movie/week" },
+        top_rated: { label: "Top Rated", path: "/movie/top_rated" },
+        now_playing: { label: "Now Playing", path: "/movie/now_playing" },
+        upcoming: { label: "Upcoming", path: "/movie/upcoming" },
+      };
+
+      const GENRE_NAMES = {
+        28: "Action",
+        12: "Adventure",
+        16: "Animation",
+        35: "Comedy",
+        80: "Crime",
+        99: "Documentary",
+        18: "Drama",
+        10751: "Family",
+        14: "Fantasy",
+        36: "History",
+        27: "Horror",
+        10402: "Music",
+        9648: "Mystery",
+        10749: "Romance",
+        878: "Sci-Fi",
+        53: "Thriller",
+        10752: "War",
+        37: "Western",
+      };
+
+      // ─── State ──────────────────────────────────────
+      let state = {
+        apiKey: localStorage.getItem("frame_key") || "",
+        watchlist: JSON.parse(localStorage.getItem("frame_wl") || "[]"),
+        mode: "trending",
+        genre: null,
+        query: "",
+        searchTimer: null,
+      };
+
+      // ─── Init ────────────────────────────────────────
+      (function init() {
+        if (state.apiKey) {
+          showApp();
+        }
+        updateWLBadge();
+        bindSearch();
+      })();
+
+      // ─── API Key Gate ────────────────────────────────
+      function saveKey() {
+        const input = document.getElementById("gateKeyInput");
+        const key = input.value.trim();
+        if (!key) return;
+        const errEl = document.getElementById("gateError");
+        errEl.textContent = "";
+
+        // Quick validation ping
+        fetch(`${API}/movie/popular?api_key=${key}&page=1`)
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.status_code === 7) {
+              errEl.textContent =
+                "Invalid API key — please check and try again.";
+              return;
+            }
+            state.apiKey = key;
+            localStorage.setItem("frame_key", key);
+            showApp();
+          })
+          .catch(() => {
+            errEl.textContent = "Network error — check your connection.";
+          });
+      }
+
+      function showApp() {
+        document.getElementById("gate").classList.add("hidden");
+        document.getElementById("app").classList.add("visible");
+
+        // Show truncated key in topbar
+        const k = state.apiKey;
+        document.getElementById("keyTag").textContent =
+          k.length > 8 ? k.slice(0, 4) + "…" + k.slice(-4) : k;
+
+        loadMovies();
+      }
+
+      function disconnect() {
+        localStorage.removeItem("frame_key");
+        state.apiKey = "";
+        document.getElementById("gate").classList.remove("hidden");
+        document.getElementById("app").classList.remove("visible");
+        document.getElementById("gateKeyInput").value = "";
+      }
+
+      // ─── Navigation ──────────────────────────────────
+      function setMode(el) {
+        state.mode = el.dataset.mode;
+        state.genre = null;
+        state.query = "";
+        document.getElementById("searchInput").value = "";
+        hideClear();
+        setActiveNav(el);
+        document.getElementById("pageTitle").textContent =
+          MODES[state.mode].label;
+        loadMovies();
+      }
+
+      function setGenre(el) {
+        state.genre = el.dataset.genre;
+        state.mode = null;
+        state.query = "";
+        document.getElementById("searchInput").value = "";
+        hideClear();
+        setActiveNav(el);
+        document.getElementById("pageTitle").textContent =
+          GENRE_NAMES[state.genre] || "Genre";
+        loadMovies();
+      }
+
+      function setActiveNav(el) {
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        el.classList.add("active");
+      }
+
+      // ─── Search ──────────────────────────────────────
+      function bindSearch() {
+        const input = document.getElementById("searchInput");
+        input.addEventListener("input", () => {
+          const q = input.value.trim();
+          if (q) {
+            document.getElementById("searchClear").classList.add("visible");
+          } else {
+            hideClear();
+          }
+          clearTimeout(state.searchTimer);
+          state.searchTimer = setTimeout(() => {
+            if (q) {
+              state.query = q;
+              document.getElementById("pageTitle").textContent =
+                `Results for "${q}"`;
+              document
+                .querySelectorAll(".nav-item")
+                .forEach((n) => n.classList.remove("active"));
+              loadMovies();
+            } else {
+              state.query = "";
+              state.mode = "trending";
+              document.getElementById("pageTitle").textContent = "Trending";
+              document
+                .querySelector('[data-mode="trending"]')
+                .classList.add("active");
+              loadMovies();
+            }
+          }, 400);
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            clearSearch();
+            input.blur();
+          }
+        });
+      }
+
+      function clearSearch() {
+        document.getElementById("searchInput").value = "";
+        hideClear();
+        state.query = "";
+        state.mode = "trending";
+        document.getElementById("pageTitle").textContent = "Trending";
+        document
+          .querySelector('[data-mode="trending"]')
+          .classList.add("active");
+        loadMovies();
+      }
+
+      function hideClear() {
+        document.getElementById("searchClear").classList.remove("visible");
+      }
+
+      // ─── Fetch & Render ──────────────────────────────
+      async function loadMovies() {
+        showSkeletons();
+
+        let url;
+        if (state.query) {
+          url = `${API}/search/movie?api_key=${state.apiKey}&query=${encodeURIComponent(state.query)}&page=1&language=en-US`;
+        } else if (state.genre) {
+          url = `${API}/discover/movie?api_key=${state.apiKey}&with_genres=${state.genre}&sort_by=popularity.desc&vote_count.gte=100&page=1&language=en-US`;
+        } else {
+          const path = MODES[state.mode]?.path || "/trending/movie/week";
+          url = `${API}${path}?api_key=${state.apiKey}&language=en-US&page=1`;
+        }
+
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (data.status_code === 7) {
+            disconnect();
+            return;
+          }
+
+          const movies = data.results || [];
+          renderMovies(movies);
+        } catch {
+          showError();
+        }
+      }
+
+      function renderMovies(movies) {
+        const grid = document.getElementById("movieGrid");
+        const state_ = document.getElementById("stateBox");
+        const count = document.getElementById("pageCount");
+
+        state_.innerHTML = "";
+
+        if (!movies.length) {
+          grid.innerHTML = "";
+          count.textContent = "";
+          state_.innerHTML = `
+      <div class="state-box">
+        <div class="state-icon">◎</div>
+        <div class="state-title">Nothing found</div>
+        <div class="state-sub">Try a different search or browse a genre.</div>
+      </div>`;
+          return;
+        }
+
+        count.textContent = `${movies.length} titles`;
+
+        grid.innerHTML = movies
+          .map((m, i) => {
+            const poster = m.poster_path
+              ? `<img class="card-poster" src="${IMG}w342${m.poster_path}" alt="${esc(m.title)}" loading="lazy" />`
+              : `<div class="card-no-poster">
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M8 10l2.5 2.5L14 8l4 6H6l2-4z"/></svg>
+           No image
+         </div>`;
+
+            const rating = m.vote_average
+              ? `<div class="card-rating">
+           <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+           ${m.vote_average.toFixed(1)}
+         </div>`
+              : "";
+
+            const year = m.release_date ? m.release_date.slice(0, 4) : "—";
+            const saved = isInWL(m.id);
+
+            return `
+      <div class="movie-card" style="animation-delay:${Math.min(i * 0.035, 0.5)}s"
+           onclick="openDetail(${m.id})">
+        <div class="card-poster-wrap">
+          ${poster}
+          ${rating}
+          <button class="card-save ${saved ? "saved" : ""}"
+                  title="${saved ? "Remove from Watchlist" : "Add to Watchlist"}"
+                  onclick="event.stopPropagation(); toggleWL(${m.id}, '${esc(m.title)}', '${m.poster_path || ""}')">
+            ${saved ? "★" : "☆"}
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${esc(m.title)}</div>
+          <div class="card-year">${year}</div>
+        </div>
+      </div>`;
+          })
+          .join("");
+      }
+
+      function showSkeletons(count = 18) {
+        const grid = document.getElementById("movieGrid");
+        document.getElementById("stateBox").innerHTML = "";
+        document.getElementById("pageCount").textContent = "";
+        grid.innerHTML = Array(count)
+          .fill(
+            `
+    <div class="skeleton">
+      <div class="skeleton-poster"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line w60"></div>
+        <div class="skeleton-line w40"></div>
+      </div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      function showError() {
+        document.getElementById("movieGrid").innerHTML = "";
+        document.getElementById("stateBox").innerHTML = `
+    <div class="state-box">
+      <div class="state-icon">⚠</div>
+      <div class="state-title">Something went wrong</div>
+      <div class="state-sub">Check your connection and try again.</div>
+    </div>`;
+      }
+
+      // ─── Detail Modal ────────────────────────────────
+      async function openDetail(id) {
+        const overlay = document.getElementById("overlay");
+        const content = document.getElementById("detailContent");
+        content.innerHTML = `<div style="padding:3rem;text-align:center;color:#8A8A96;font-size:0.875rem">Loading…</div>`;
+        overlay.classList.add("open");
+        document.body.style.overflow = "hidden";
+
+        try {
+          const res = await fetch(
+            `${API}/movie/${id}?api_key=${state.apiKey}&language=en-US`,
+          );
+          const m = await res.json();
+          const saved = isInWL(m.id);
+
+          const backdrop = m.backdrop_path
+            ? `<img class="detail-backdrop" src="${IMG}w780${m.backdrop_path}" alt="" />`
+            : `<div class="detail-backdrop-placeholder">◎</div>`;
+
+          const poster = m.poster_path
+            ? `<img class="detail-poster" src="${IMG}w185${m.poster_path}" alt="${esc(m.title)}" />`
+            : `<div class="detail-poster-placeholder">◎</div>`;
+
+          const genres = (m.genres || [])
+            .map((g) => `<span class="genre-pill">${g.name}</span>`)
+            .join("");
+
+          const runtime = m.runtime
+            ? `${Math.floor(m.runtime / 60)}h ${m.runtime % 60}m`
+            : "—";
+
+          const votes = m.vote_count
+            ? m.vote_count >= 1000
+              ? (m.vote_count / 1000).toFixed(1) + "k"
+              : m.vote_count
+            : "—";
+
+          const year = m.release_date ? m.release_date.slice(0, 4) : "—";
+
+          content.innerHTML = `
+      ${backdrop}
+      <div class="detail-body">
+        <div class="detail-top">
+          ${poster}
+          <div class="detail-title-block">
+            <div class="detail-title">${esc(m.title)}</div>
+            ${m.tagline ? `<div class="detail-tagline">${esc(m.tagline)}</div>` : ""}
+            <div class="detail-genres">${genres}</div>
+          </div>
+        </div>
+
+        <div class="detail-stats">
+          <div class="stat">
+            <span class="stat-val">${m.vote_average ? m.vote_average.toFixed(1) : "—"}</span>
+            <span class="stat-lbl">Rating</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">${year}</span>
+            <span class="stat-lbl">Year</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">${runtime}</span>
+            <span class="stat-lbl">Runtime</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">${votes}</span>
+            <span class="stat-lbl">Votes</span>
+          </div>
+        </div>
+
+        ${
+          m.overview
+            ? `
+        <div class="detail-divider"></div>
+        <div class="detail-section-title">Overview</div>
+        <p class="detail-overview">${esc(m.overview)}</p>`
+            : ""
+        }
+
+        <div class="detail-actions">
+          <button class="btn-primary ${saved ? "saved" : ""}"
+                  id="detailWLBtn"
+                  onclick="toggleWLFromDetail(${m.id}, '${esc(m.title)}', '${m.poster_path || ""}')">
+            ${saved ? "★ In Watchlist" : "☆ Add to Watchlist"}
+          </button>
+          <a href="https://www.themoviedb.org/movie/${m.id}" target="_blank" rel="noopener"
+             style="flex:1;text-decoration:none">
+            <button class="btn-outline" style="width:100%">
+              View on TMDB ↗
+            </button>
+          </a>
+        </div>
+      </div>`;
+        } catch {
+          content.innerHTML = `<div style="padding:3rem;text-align:center;color:#8A8A96">Failed to load details.</div>`;
+        }
+      }
+
+      function closeOverlay(e) {
+        if (e.target === document.getElementById("overlay")) closeDetail();
+      }
+
+      function closeDetail() {
+        document.getElementById("overlay").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      // ─── Watchlist ───────────────────────────────────
+      function isInWL(id) {
+        return state.watchlist.some((w) => w.id === id);
+      }
+
+      function toggleWL(id, title, poster) {
+        const idx = state.watchlist.findIndex((w) => w.id === id);
+        if (idx > -1) {
+          state.watchlist.splice(idx, 1);
+        } else {
+          state.watchlist.push({ id, title, poster });
+        }
+        saveWL();
+        // Update all card save buttons
+        document.querySelectorAll(".movie-card").forEach((card) => {
+          const btn = card.querySelector(".card-save");
+          if (!btn) return;
+          const cardId = parseInt(
+            card.getAttribute("onclick")?.match(/\d+/)?.[0],
+          );
+          if (cardId === id) {
+            const saved = isInWL(id);
+            btn.classList.toggle("saved", saved);
+            btn.textContent = saved ? "★" : "☆";
+          }
+        });
+      }
+
+      function toggleWLFromDetail(id, title, poster) {
+        toggleWL(id, title, poster);
+        const saved = isInWL(id);
+        const btn = document.getElementById("detailWLBtn");
+        if (btn) {
+          btn.textContent = saved ? "★ In Watchlist" : "☆ Add to Watchlist";
+          btn.classList.toggle("saved", saved);
+        }
+        refreshWLPanel();
+      }
+
+      function saveWL() {
+        localStorage.setItem("frame_wl", JSON.stringify(state.watchlist));
+        updateWLBadge();
+        refreshWLPanel();
+      }
+
+      function updateWLBadge() {
+        document.getElementById("wlBadge").textContent = state.watchlist.length;
+        document.getElementById("wlCount").textContent =
+          `${state.watchlist.length} film${state.watchlist.length !== 1 ? "s" : ""}`;
+      }
+
+      function toggleWatchlist() {
+        const panel = document.getElementById("watchlistPanel");
+        const isOpen = panel.classList.toggle("open");
+        if (isOpen) refreshWLPanel();
+      }
+
+      function refreshWLPanel() {
+        const scroll = document.getElementById("watchlistScroll");
+        updateWLBadge();
+
+        if (!state.watchlist.length) {
+          scroll.innerHTML = `<span style="font-size:0.8rem;color:#8A8A96;align-self:center">Your watchlist is empty.</span>`;
+          return;
+        }
+
+        scroll.innerHTML = state.watchlist
+          .map((w) => {
+            const thumb = w.poster
+              ? `<img src="${IMG}w92${w.poster}" alt="" />`
+              : `<div class="wl-chip-no-poster">◎</div>`;
+            return `
+      <div class="wl-chip">
+        ${thumb}
+        <span class="wl-chip-title" title="${esc(w.title)}">${esc(w.title)}</span>
+        <button class="wl-chip-remove" onclick="removeFromWL(${w.id})" title="Remove">✕</button>
+      </div>`;
+          })
+          .join("");
+      }
+
+      function removeFromWL(id) {
+        state.watchlist = state.watchlist.filter((w) => w.id !== id);
+        saveWL();
+      }
+
+      function clearWatchlist() {
+        state.watchlist = [];
+        saveWL();
+      }
+
+      // ─── Sidebar toggle (mobile) ─────────────────────
+      function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+      }
+
+      // Close sidebar on outside click (mobile)
+      document.addEventListener("click", (e) => {
+        const sidebar = document.getElementById("sidebar");
+        const toggle = document.getElementById("menuToggle");
+        if (
+          window.innerWidth <= 768 &&
+          sidebar.classList.contains("open") &&
+          !sidebar.contains(e.target) &&
+          !toggle.contains(e.target)
+        ) {
+          sidebar.classList.remove("open");
+        }
+      });
+
+      // ─── Keyboard shortcuts ──────────────────────────
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDetail();
+        if (e.key === "/" && e.target.tagName !== "INPUT") {
+          e.preventDefault();
+          document.getElementById("searchInput").focus();
+        }
+      });
+
+      // Gate: Enter key
+      document.addEventListener("DOMContentLoaded", () => {
+        const gateInput = document.getElementById("gateKeyInput");
+        if (gateInput) {
+          gateInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") saveKey();
+          });
+        }
+      });
+
+      // ─── Utility ─────────────────────────────────────
+      function esc(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+    </script>
+  </body>
+</html>
